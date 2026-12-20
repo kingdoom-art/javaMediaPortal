@@ -1,0 +1,161 @@
+{
+  "info": {
+    "name": "javaMediaPortal API",
+    "description": "baseUrl по умолчанию — http://localhost:8080.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": { "type": "noauth" },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "articleId", "value": "", "type": "string" },
+    { "key": "videoId", "value": "", "type": "string" },
+    { "key": "podcastId", "value": "", "type": "string" },
+    { "key": "episodePodcastId", "value": "", "type": "string" },
+    { "key": "episodeId", "value": "", "type": "string" },
+    { "key": "targetPodcastId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Статьи",
+      "item": [
+        {
+          "name": "Создать статью",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Новая статья\",\n  \"body\": \"Текст статьи\",\n  \"author\": \"Редакция\",\n  \"publicationDate\": \"2026-12-19\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/articles",
+            "description": "201 Created. title, body и author обязательны и не могут быть пустыми; publicationDate — дата в формате YYYY-MM-DD."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Статья создана (201)', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('articleId', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Список статей",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/articles", "description": "200 OK. Список всех статей." }
+        },
+        {
+          "name": "Получить статью",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/articles/{{articleId}}", "description": "200 OK; 404 NOT_FOUND, если статья отсутствует." }
+        },
+        {
+          "name": "Обновить статью",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Обновлённая статья\",\n  \"body\": \"Обновлённый текст статьи\",\n  \"author\": \"Редакция\",\n  \"publicationDate\": \"2026-12-20\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/articles/{{articleId}}",
+            "description": "200 OK. Полная замена полей статьи."
+          }
+        },
+        {
+          "name": "Удалить статью",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/articles/{{articleId}}", "description": "204 No Content. Удаляет статью с указанным ID." }
+        }
+      ]
+    },
+    {
+      "name": "Видео",
+      "item": [
+        {
+          "name": "Создать видео",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Новое видео\",\n  \"url\": \"https://example.com/videos/new\",\n  \"durationSeconds\": 120\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/videos",
+            "description": "201 Created. title обязателен, url — корректный URL, durationSeconds — положительное число."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Видео создано (201)', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('videoId', pm.response.json().id);"] } }]
+        },
+        { "name": "Список видео", "request": { "method": "GET", "url": "{{baseUrl}}/api/videos", "description": "200 OK. Список всех видео." } },
+        { "name": "Получить видео", "request": { "method": "GET", "url": "{{baseUrl}}/api/videos/{{videoId}}", "description": "200 OK; 404 NOT_FOUND, если видео отсутствует." } },
+        {
+          "name": "Обновить видео",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Обновлённое видео\",\n  \"url\": \"https://example.com/videos/updated\",\n  \"durationSeconds\": 180\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/videos/{{videoId}}",
+            "description": "200 OK. Полная замена полей видео."
+          }
+        },
+        { "name": "Удалить видео", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/videos/{{videoId}}", "description": "204 No Content. Удаляет видео с указанным ID." } }
+      ]
+    },
+    {
+      "name": "Подкасты",
+      "item": [
+        {
+          "name": "Создать подкаст",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Новый подкаст\",\n  \"episodes\": []\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/podcasts",
+            "description": "201 Created. episodes обязателен, пустой массив допустим. Элементы массива: episodeNumber, title, audioUrl, durationSeconds. ID созданного подкаста сохраняется в podcastId; целевой подкаст для переноса создаётся отдельным запросом ниже."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Подкаст создан (201)', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) {", "  var id = pm.response.json().id;", "  pm.collectionVariables.set('podcastId', id);", "  pm.collectionVariables.set('episodePodcastId', id);", "}"] } }]
+        },
+        {
+          "name": "Создать целевой подкаст для переноса",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Целевой подкаст\",\n  \"episodes\": []\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/podcasts",
+            "description": "201 Created. Второй вызов того же маршрута; сохраняет только targetPodcastId, не меняя podcastId исходного подкаста."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Целевой подкаст создан (201)', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('targetPodcastId', pm.response.json().id);"] } }]
+        },
+        { "name": "Список подкастов", "request": { "method": "GET", "url": "{{baseUrl}}/api/podcasts", "description": "200 OK. Список всех подкастов с эпизодами." } },
+        { "name": "Получить подкаст", "request": { "method": "GET", "url": "{{baseUrl}}/api/podcasts/{{podcastId}}", "description": "200 OK; 404 NOT_FOUND, если подкаст отсутствует." } },
+        {
+          "name": "Обновить подкаст",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Обновлённый подкаст\",\n  \"episodes\": []\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/podcasts/{{podcastId}}",
+            "description": "200 OK. Полностью заменяет список эпизодов: пустой массив удалит все текущие эпизоды подкаста."
+          }
+        },
+        {
+          "name": "Эпизоды",
+          "item": [
+            {
+              "name": "Добавить эпизод",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"episodeNumber\": 1,\n  \"title\": \"Первый выпуск\",\n  \"audioUrl\": \"https://example.com/audio/episode-1.mp3\",\n  \"durationSeconds\": 900\n}", "options": { "raw": { "language": "json" } } },
+                "url": "{{baseUrl}}/api/podcasts/{{podcastId}}/episodes",
+                "description": "201 Created. episodeNumber и durationSeconds — положительные числа, номер уникален внутри подкаста; audioUrl — корректный URL."
+              },
+              "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Эпизод добавлен (201)', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) {", "  pm.collectionVariables.set('episodeId', pm.response.json().id);", "  pm.collectionVariables.set('episodePodcastId', pm.collectionVariables.get('podcastId'));", "}"] } }]
+            },
+            {
+              "name": "Перенести эпизод в другой подкаст",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"targetPodcastId\": {{targetPodcastId}}\n}", "options": { "raw": { "language": "json" } } },
+                "url": "{{baseUrl}}/api/podcasts/{{episodePodcastId}}/episodes/{{episodeId}}/podcast",
+                "description": "200 OK. targetPodcastId сохраняется при создании целевого подкаста; после переноса episodePodcastId автоматически обновится. При совпадении номера эпизода в целевом подкасте — 400 VALIDATION_ERROR."
+              },
+              "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Эпизод перенесён (200)', function () { pm.response.to.have.status(200); });", "if (pm.response.code === 200) pm.collectionVariables.set('episodePodcastId', pm.collectionVariables.get('targetPodcastId'));"] } }]
+            },
+            {
+              "name": "Удалить эпизод",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/api/podcasts/{{episodePodcastId}}/episodes/{{episodeId}}",
+                "description": "204 No Content. episodePodcastId — текущий подкаст эпизода; при несовпадении владельца возвращается 404."
+              }
+            }
+          ]
+        },
+        { "name": "Удалить подкаст", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/podcasts/{{podcastId}}", "description": "204 No Content. Каскадно удаляет подкаст вместе со всеми оставшимися эпизодами." } }
+      ]
+    }
+  ]
+}
