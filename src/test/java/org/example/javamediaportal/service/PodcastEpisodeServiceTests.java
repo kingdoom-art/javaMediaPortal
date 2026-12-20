@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
+import java.util.UUID;
 import org.example.javamediaportal.api.dto.request.EpisodeRequest;
 import org.example.javamediaportal.entity.Podcast;
 import org.example.javamediaportal.entity.PodcastEpisode;
@@ -27,6 +28,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class PodcastEpisodeServiceTests {
 
 
+    private static final UUID SOURCE_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    private static final UUID TARGET_ID = UUID.fromString("00000000-0000-0000-0000-000000000002");
+    private static final UUID EPISODE_ID = UUID.fromString("00000000-0000-0000-0000-000000000010");
+    private static final UUID MISSING_ID = UUID.fromString("00000000-0000-0000-0000-000000000404");
+
     @Mock PodcastRepository podcasts;
     @Mock PodcastEpisodeRepository episodes;
     @InjectMocks PodcastEpisodeService service;
@@ -34,20 +40,20 @@ class PodcastEpisodeServiceTests {
     @Test
     void movingChangesOwningSideWithoutDeletingEpisodeTest() {
         Podcast source = new Podcast();
-        source.setId(1L);
+        source.setId(SOURCE_ID);
 
         Podcast target = new Podcast();
-        target.setId(2L);
+        target.setId(TARGET_ID);
 
         PodcastEpisode episode = new PodcastEpisode();
-        episode.setId(10L);
+        episode.setId(EPISODE_ID);
         episode.setPodcast(source);
         episode.setEpisodeNumber(3);
 
-        when(episodes.findById(10L)).thenReturn(Optional.of(episode));
-        when(podcasts.findById(2L)).thenReturn(Optional.of(target));
+        when(episodes.findById(EPISODE_ID)).thenReturn(Optional.of(episode));
+        when(podcasts.findById(TARGET_ID)).thenReturn(Optional.of(target));
 
-        assertEquals(10L, service.move(1L, 10L, 2L).id());
+        assertEquals(EPISODE_ID, service.move(SOURCE_ID, EPISODE_ID, TARGET_ID).id());
         assertSame(target, episode.getPodcast());
 
         verify(episodes).flush();
@@ -57,32 +63,32 @@ class PodcastEpisodeServiceTests {
     @Test
     void duplicateNumberDoesNotMoveEpisodeTest() {
         Podcast source = new Podcast();
-        source.setId(1L);
+        source.setId(SOURCE_ID);
 
         Podcast target = new Podcast();
-        target.setId(2L);
+        target.setId(TARGET_ID);
 
         PodcastEpisode episode = new PodcastEpisode();
         episode.setPodcast(source);
         episode.setEpisodeNumber(1);
 
-        when(episodes.findById(10L)).thenReturn(Optional.of(episode));
-        when(podcasts.findById(2L)).thenReturn(Optional.of(target));
-        when(episodes.existsByPodcastIdAndEpisodeNumber(2L, 1)).thenReturn(true);
+        when(episodes.findById(EPISODE_ID)).thenReturn(Optional.of(episode));
+        when(podcasts.findById(TARGET_ID)).thenReturn(Optional.of(target));
+        when(episodes.existsByPodcastIdAndEpisodeNumber(TARGET_ID, 1)).thenReturn(true);
 
-        assertThrows(DuplicateEpisodeNumberException.class, () -> service.move(1L, 10L, 2L));
+        assertThrows(DuplicateEpisodeNumberException.class, () -> service.move(SOURCE_ID, EPISODE_ID, TARGET_ID));
         assertSame(source, episode.getPodcast());
     }
 
     @Test
     void addPersistsEpisodeWithOwnerTest() {
         Podcast podcast = new Podcast();
-        podcast.setId(1L);
+        podcast.setId(SOURCE_ID);
 
-        when(podcasts.findById(1L)).thenReturn(Optional.of(podcast));
+        when(podcasts.findById(SOURCE_ID)).thenReturn(Optional.of(podcast));
         when(episodes.saveAndFlush(any(PodcastEpisode.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var response = service.add(1L, new EpisodeRequest(3, "Pilot", "https://test.test/test.mp3", 60));
+        var response = service.add(SOURCE_ID, new EpisodeRequest(3, "Pilot", "https://test.test/test.mp3", 60));
         assertEquals(3, response.episodeNumber());
         assertEquals("Pilot", response.title());
 
@@ -95,42 +101,42 @@ class PodcastEpisodeServiceTests {
     @Test
     void missingPodcastPreventsAddTest() {
         assertThrows(ContentNotFoundException.class,
-                () -> service.add(404L, new EpisodeRequest(1, "Pilot", "https://test.test/test.mp3", 60)));
+                () -> service.add(MISSING_ID, new EpisodeRequest(1, "Pilot", "https://test.test/test.mp3", 60)));
         verify(episodes, never()).saveAndFlush(any(PodcastEpisode.class));
     }
 
     @Test
     void deleteExistingEpisodeTest() {
         Podcast podcast = new Podcast();
-        podcast.setId(1L);
+        podcast.setId(SOURCE_ID);
 
         PodcastEpisode episode = new PodcastEpisode();
         episode.setPodcast(podcast);
 
-        when(episodes.findById(10L)).thenReturn(Optional.of(episode));
+        when(episodes.findById(EPISODE_ID)).thenReturn(Optional.of(episode));
 
-        service.delete(1L, 10L);
+        service.delete(SOURCE_ID, EPISODE_ID);
 
         verify(episodes).delete(episode);
     }
 
     @Test
     void missingEpisodeCannotBeDeletedTest() {
-        assertThrows(ContentNotFoundException.class, () -> service.delete(1L, 404L));
+        assertThrows(ContentNotFoundException.class, () -> service.delete(SOURCE_ID, MISSING_ID));
         verify(episodes, never()).delete(any(PodcastEpisode.class));
     }
 
     @Test
     void movingToMissingPodcastKeepsOriginalOwnerTest() {
         Podcast source = new Podcast();
-        source.setId(1L);
+        source.setId(SOURCE_ID);
 
         PodcastEpisode episode = new PodcastEpisode();
         episode.setPodcast(source);
 
-        when(episodes.findById(10L)).thenReturn(Optional.of(episode));
+        when(episodes.findById(EPISODE_ID)).thenReturn(Optional.of(episode));
 
-        assertThrows(ContentNotFoundException.class, () -> service.move(1L, 10L, 404L));
+        assertThrows(ContentNotFoundException.class, () -> service.move(SOURCE_ID, EPISODE_ID, MISSING_ID));
         assertSame(source, episode.getPodcast());
 
         verify(episodes, never()).flush();
@@ -139,15 +145,15 @@ class PodcastEpisodeServiceTests {
     @Test
     void movingWithinSamePodcastDoesNotWriteTest() {
         Podcast podcast = new Podcast();
-        podcast.setId(1L);
+        podcast.setId(SOURCE_ID);
 
         PodcastEpisode episode = new PodcastEpisode();
-        episode.setId(10L);
+        episode.setId(EPISODE_ID);
         episode.setPodcast(podcast);
 
-        when(episodes.findById(10L)).thenReturn(Optional.of(episode));
+        when(episodes.findById(EPISODE_ID)).thenReturn(Optional.of(episode));
 
-        assertEquals(10L, service.move(1L, 10L, 1L).id());
+        assertEquals(EPISODE_ID, service.move(SOURCE_ID, EPISODE_ID, SOURCE_ID).id());
 
         verify(episodes, never()).flush();
     }
@@ -155,14 +161,14 @@ class PodcastEpisodeServiceTests {
     @Test
     void wrongSourceIsNotFoundTrst() {
         Podcast source = new Podcast();
-        source.setId(1L);
+        source.setId(SOURCE_ID);
 
         PodcastEpisode episode = new PodcastEpisode();
         episode.setPodcast(source);
 
-        when(episodes.findById(10L)).thenReturn(Optional.of(episode));
+        when(episodes.findById(EPISODE_ID)).thenReturn(Optional.of(episode));
 
-        assertThrows(ContentNotFoundException.class, () -> service.delete(2L, 10L));
+        assertThrows(ContentNotFoundException.class, () -> service.delete(TARGET_ID, EPISODE_ID));
 
         verify(episodes, never()).delete(episode);
     }

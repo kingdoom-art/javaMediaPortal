@@ -1,5 +1,6 @@
 package org.example.javamediaportal.service;
 
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.example.javamediaportal.api.dto.request.EpisodeRequest;
 import org.example.javamediaportal.api.dto.responce.EpisodeResponse;
@@ -19,7 +20,7 @@ public class PodcastEpisodeService {
     private final PodcastEpisodeRepository episodeRepository;
 
     @Transactional
-    public EpisodeResponse add(Long podcastId, EpisodeRequest request) {
+    public EpisodeResponse add(UUID podcastId, EpisodeRequest request) {
         //проверяем целевой подкаст и наличия в нем эпизода с указанным номером
         Podcast podcast = findPodcast(podcastId);
         checkNumber(podcastId, request.episodeNumber());
@@ -36,13 +37,13 @@ public class PodcastEpisodeService {
     }
 
     @Transactional
-    public void delete(Long podcastId, Long episodeId) {
+    public void delete(UUID podcastId, UUID episodeId) {
         PodcastEpisode episode = findEpisode(podcastId, episodeId);
         episodeRepository.delete(episode);
     }
 
     @Transactional
-    public EpisodeResponse move(Long podcastId, Long episodeId, Long targetPodcastId) {
+    public EpisodeResponse move(UUID podcastId, UUID episodeId, UUID targetPodcastId) {
         PodcastEpisode episode = findEpisode(podcastId, episodeId);
 
         //при совпадении назначения и сходных данных - выходим
@@ -60,12 +61,12 @@ public class PodcastEpisodeService {
     }
 
     //поист подкаста с возвращением ошибки при остаутсвии значений
-    private Podcast findPodcast(Long id) {
+    private Podcast findPodcast(UUID id) {
         return podcastRepository.findById(id).orElseThrow(() -> new ContentNotFoundException("Podcast", id));
     }
 
     //поиск эпизода с возвращением ошибки
-    private PodcastEpisode findEpisode(Long podcastId, Long episodeId) {
+    private PodcastEpisode findEpisode(UUID podcastId, UUID episodeId) {
         PodcastEpisode episode = episodeRepository.findById(episodeId)
                 .orElseThrow(() -> new ContentNotFoundException("PodcastEpisode", episodeId));
 
@@ -77,7 +78,7 @@ public class PodcastEpisodeService {
     }
 
     //проверка валидности номера эпизода
-    private void checkNumber(Long podcastId, Integer episodeNumber) {
+    private void checkNumber(UUID podcastId, Integer episodeNumber) {
         if (episodeRepository.existsByPodcastIdAndEpisodeNumber(podcastId, episodeNumber)) {
             throw new DuplicateEpisodeNumberException(episodeNumber);
         }
