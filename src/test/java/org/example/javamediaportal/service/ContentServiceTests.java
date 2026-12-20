@@ -116,7 +116,7 @@ class ContentServiceTests {
 
         var response = videoService.update(2L, new VideoRequest("New clip", "https://test.test/new", 180));
         assertEquals(180, response.durationSeconds());
-        assertEquals("https://example.com/new", video.getUrl());
+        assertEquals("https://test.test/new", video.getUrl());
 
         videoService.delete(2L);
 
