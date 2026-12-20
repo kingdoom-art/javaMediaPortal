@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.example.javamediaportal.api.dto.request.VideoRequest;
 import org.example.javamediaportal.api.dto.responce.VideoResponse;
@@ -47,7 +48,7 @@ public class VideoController {
     @Operation(summary = "Получить видео")
     @ApiResponse(responseCode = "404", description = "Видео не найдено",
             content = @Content(schema = @Schema(implementation = ApiError.class)))
-    public VideoResponse get(@PathVariable Long id) {
+    public VideoResponse get(@PathVariable UUID id) {
         return service.get(id);
     }
 
@@ -59,7 +60,7 @@ public class VideoController {
             @ApiResponse(responseCode = "404", description = "Видео не найдено",
                     content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
-    public VideoResponse update(@PathVariable Long id, @Valid @RequestBody VideoRequest request) {
+    public VideoResponse update(@PathVariable UUID id, @Valid @RequestBody VideoRequest request) {
         return service.update(id, request);
     }
 
@@ -70,7 +71,7 @@ public class VideoController {
             @ApiResponse(responseCode = "404", description = "Видео не найдено",
                     content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
