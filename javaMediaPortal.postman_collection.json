@@ -138,9 +138,9 @@
               "request": {
                 "method": "PUT",
                 "header": [{ "key": "Content-Type", "value": "application/json" }],
-                "body": { "mode": "raw", "raw": "{\n  \"targetPodcastId\": {{targetPodcastId}}\n}", "options": { "raw": { "language": "json" } } },
+                "body": { "mode": "raw", "raw": "{\n  \"targetPodcastId\": \"{{targetPodcastId}}\"\n}", "options": { "raw": { "language": "json" } } },
                 "url": "{{baseUrl}}/api/podcasts/{{episodePodcastId}}/episodes/{{episodeId}}/podcast",
-                "description": "200 OK. targetPodcastId сохраняется при создании целевого подкаста; после переноса episodePodcastId автоматически обновится. При совпадении номера эпизода в целевом подкасте — 400 VALIDATION_ERROR."
+                "description": "200 OK. targetPodcastId — UUID-строка, сохранённая при создании целевого подкаста; после переноса episodePodcastId автоматически обновится. При совпадении номера эпизода в целевом подкасте — 400 VALIDATION_ERROR."
               },
               "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Эпизод перенесён (200)', function () { pm.response.to.have.status(200); });", "if (pm.response.code === 200) pm.collectionVariables.set('episodePodcastId', pm.collectionVariables.get('targetPodcastId'));"] } }]
             },
