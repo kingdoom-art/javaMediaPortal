@@ -61,18 +61,16 @@ class ContentApiIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)));
 
-        article.replace("First", "Updated");
         mvc.perform(put(location)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(article)
+                        .content(article.replace("First", "Updated"))
                 )
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Updated"));
 
-        article.replace("Updated", "");
         mvc.perform(post("/api/articles")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(article)
+                        .content(article.replace("First", ""))
                 )
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
@@ -100,18 +98,16 @@ class ContentApiIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)));
 
-        video.replace("120", "180");
         mvc.perform(put(location)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(video)
+                        .content(video.replace("120", "180"))
                 )
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.durationSeconds").value(180));
 
-        video.replace("https://test.test/video", "bad-url");
         mvc.perform(post("/api/videos")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(video))
+                        .content(video.replace("https://test.test/video", "bad-url")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
 
@@ -138,10 +134,9 @@ class ContentApiIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)));
 
-        podcast.replace("Pilot", "Second");
         mvc.perform(put(location)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(podcast))
+                        .content(podcast.replace("Pilot", "Second")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.episodes[0].title").value("Second"));
 
@@ -150,10 +145,10 @@ class ContentApiIntegrationTests {
                 .andExpect(jsonPath("$.episodes", hasSize(1)))
                 .andExpect(jsonPath("$.episodes[0].title").value("Second"));
 
-        podcast.replace("]}", ",{\"episodeNumber\":1,\"title\":\"Duplicate\",\"audioUrl\":\"https://test.test/test2.mp3\",\"durationSeconds\":30}]}");
+        String tmp = podcast.replace("]}", ",{\"episodeNumber\":1,\"title\":\"Duplicate\",\"audioUrl\":\"https://test.test/test2.mp3\",\"durationSeconds\":30}]}");
         mvc.perform(post("/api/podcasts")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(podcast))
+                        .content(tmp))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
 
         mvc.perform(put(location).contentType(MediaType.APPLICATION_JSON)
