@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.UUID;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import org.example.javamediaportal.app.JavaMediaPortalApplication;
@@ -24,6 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
         properties = "spring.datasource.url=jdbc:h2:mem:episode_api_test;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
 class PodcastEpisodeApiIntegrationTests {
+    private static final UUID MISSING_ID = UUID.fromString("00000000-0000-0000-0000-000000000404");
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
     @Autowired PodcastRepository podcasts;
@@ -35,39 +37,40 @@ class PodcastEpisodeApiIntegrationTests {
 
     @Test
     void addMoveAndDeleteKeepEpisodeTest() throws Exception {
-        long source = createPodcast("Source");
-        long target = createPodcast("Target");
+        UUID source = createPodcast("Source");
+        UUID target = createPodcast("Target");
         String path = "/api/podcasts/" + source + "/episodes";
 
         String tmpJson = "{\"episodeNumber\":1,\"title\":\"Pilot\",\"audioUrl\":\"https://test.test/test.mp3\",\"durationSeconds\":60}";
-        long episode = mapper.readTree(
+        UUID episode = UUID.fromString(mapper.readTree(
                 mvc.perform(post(path)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(tmpJson)
                         )
                         .andExpect(status().isCreated())
+                        .andExpect(jsonPath("$.id").isString())
                         .andExpect(jsonPath("$.episodeNumber").value(1))
                         .andReturn()
                         .getResponse()
                         .getContentAsString()
-        ).get("id").asLong();
+        ).get("id").asText());
 
         mvc.perform(get("/api/podcasts/" + source))
                 .andExpect(jsonPath("$.episodes", hasSize(1)));
 
-        tmpJson = "{\"targetPodcastId\":" + target + "}";
+        tmpJson = "{\"targetPodcastId\":\"" + target + "\"}";
         mvc.perform(put(path + "/" + episode + "/podcast")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(tmpJson)
                 )
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(episode));
+                .andExpect(jsonPath("$.id").value(episode.toString()));
 
         mvc.perform(get("/api/podcasts/" + source))
                 .andExpect(jsonPath("$.episodes", hasSize(0)));
 
         mvc.perform(get("/api/podcasts/" + target))
-                .andExpect(jsonPath("$.episodes[0].id").value(episode));
+                .andExpect(jsonPath("$.episodes[0].id").value(episode.toString()));
 
         mvc.perform(delete("/api/podcasts/" + target + "/episodes/" + episode))
                 .andExpect(status().isNoContent());
@@ -78,12 +81,12 @@ class PodcastEpisodeApiIntegrationTests {
 
     @Test
     void rejectsMissingOwnershipDuplicateNumberAndInvalidRequestsTest() throws Exception {
-        long source = createPodcast("Source");
-        long target = createPodcast("Target");
+        UUID source = createPodcast("Source");
+        UUID target = createPodcast("Target");
         String sourcePath = "/api/podcasts/" + source + "/episodes";
 
         String episodeJson = "{\"episodeNumber\":1,\"title\":\"Pilot\",\"audioUrl\":\"https://test.test/test.mp3\",\"durationSeconds\":60}";
-        long episode = mapper.readTree(
+        UUID episode = UUID.fromString(mapper.readTree(
                 mvc.perform(post(sourcePath)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(episodeJson)
@@ -92,7 +95,7 @@ class PodcastEpisodeApiIntegrationTests {
                         .andReturn()
                         .getResponse()
                         .getContentAsString()
-        ).get("id").asLong();
+        ).get("id").asText());
 
         mvc.perform(post(sourcePath)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -101,7 +104,7 @@ class PodcastEpisodeApiIntegrationTests {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
 
-        mvc.perform(post("/api/podcasts/999999/episodes")
+        mvc.perform(post("/api/podcasts/" + MISSING_ID + "/episodes")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(episodeJson)
                 )
@@ -118,12 +121,12 @@ class PodcastEpisodeApiIntegrationTests {
         mvc.perform(delete("/api/podcasts/" + target + "/episodes/" + episode))
                 .andExpect(status().isNotFound());
 
-        mvc.perform(delete(sourcePath + "/999999"))
+        mvc.perform(delete(sourcePath + "/" + MISSING_ID))
                 .andExpect(status().isNotFound());
 
         mvc.perform(put(sourcePath + "/" + episode + "/podcast")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"targetPodcastId\":999999}")
+                        .content("{\"targetPodcastId\":\"" + MISSING_ID + "\"}")
                 )
                 .andExpect(status().isNotFound());
 
@@ -135,10 +138,10 @@ class PodcastEpisodeApiIntegrationTests {
 
         mvc.perform(put(sourcePath + "/" + episode + "/podcast")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"targetPodcastId\":" + source + "}")
+                        .content("{\"targetPodcastId\":\"" + source + "\"}")
                 )
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(episode));
+                .andExpect(jsonPath("$.id").value(episode.toString()));
 
         mvc.perform(post("/api/podcasts/" + target + "/episodes")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -147,24 +150,24 @@ class PodcastEpisodeApiIntegrationTests {
 
         mvc.perform(put(sourcePath + "/" + episode + "/podcast")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"targetPodcastId\":" + target + "}")
+                        .content("{\"targetPodcastId\":\"" + target + "\"}")
                 )
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
 
         mvc.perform(get("/api/podcasts/" + source))
                 .andExpect(jsonPath("$.episodes", hasSize(1)))
-                .andExpect(jsonPath("$.episodes[0].id").value(episode));
+                .andExpect(jsonPath("$.episodes[0].id").value(episode.toString()));
 
         mvc.perform(get("/api/podcasts/" + target))
                 .andExpect(jsonPath("$.episodes", hasSize(1)));
     }
 
-    private long createPodcast(String title) throws Exception {
+    private UUID createPodcast(String title) throws Exception {
         JsonNode response = mapper.readTree(mvc.perform(post("/api/podcasts")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"" + title + "\",\"episodes\":[]}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
-        return response.get("id").asLong();
+        return UUID.fromString(response.get("id").asText());
     }
 }
