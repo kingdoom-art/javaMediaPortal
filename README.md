@@ -18,4 +18,9 @@
 ./gradlew bootRun --args='--spring.profiles.active=h2'
 ```
 
+После запуска доступны:
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- Спецификация OpenAPI (JSON): http://localhost:8080/v3/api-docs
+- Спецификация OpenAPI (YAML): http://localhost:8080/v3/api-docs.yaml
+
 Проверка тестов: `./gradlew test`.
