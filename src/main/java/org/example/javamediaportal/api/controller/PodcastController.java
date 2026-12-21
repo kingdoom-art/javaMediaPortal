@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.example.javamediaportal.api.dto.request.PodcastRequest;
 import org.example.javamediaportal.api.dto.responce.PodcastResponse;
@@ -47,7 +48,7 @@ public class PodcastController {
     @Operation(summary = "Получить подкаст")
     @ApiResponse(responseCode = "404", description = "Подкаст не найден",
             content = @Content(schema = @Schema(implementation = ApiError.class)))
-    public PodcastResponse get(@PathVariable Long id) {
+    public PodcastResponse get(@PathVariable UUID id) {
         return service.get(id);
     }
 
@@ -59,7 +60,7 @@ public class PodcastController {
             @ApiResponse(responseCode = "404", description = "Подкаст не найден",
                     content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
-    public PodcastResponse update(@PathVariable Long id, @Valid @RequestBody PodcastRequest request) {
+    public PodcastResponse update(@PathVariable UUID id, @Valid @RequestBody PodcastRequest request) {
         return service.update(id, request);
     }
 
@@ -70,7 +71,7 @@ public class PodcastController {
             @ApiResponse(responseCode = "404", description = "Подкаст не найден",
                     content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
