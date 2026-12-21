@@ -3,6 +3,7 @@ package org.example.javamediaportal.service;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.example.javamediaportal.api.dto.request.EpisodeRequest;
 import org.example.javamediaportal.api.dto.responce.EpisodeResponse;
@@ -32,7 +33,7 @@ public class PodcastService {
         return toResponse(repository.save(podcast));
     }
 
-    public PodcastResponse get(Long id) {
+    public PodcastResponse get(UUID id) {
         return toResponse(find(id));
     }
 
@@ -41,7 +42,7 @@ public class PodcastService {
     }
 
     @Transactional
-    public PodcastResponse update(Long id, PodcastRequest request) {
+    public PodcastResponse update(UUID id, PodcastRequest request) {
         validateNumbers(request);
 
         Podcast podcast = find(id);
@@ -55,11 +56,11 @@ public class PodcastService {
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(UUID id) {
         repository.delete(find(id));
     }
 
-    private Podcast find(Long id) {
+    private Podcast find(UUID id) {
         return repository.findById(id).orElseThrow(() -> new ContentNotFoundException("Podcast", id));
     }
 

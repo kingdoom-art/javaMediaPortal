@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.example.javamediaportal.api.dto.request.EpisodeRequest;
 import org.example.javamediaportal.api.dto.request.MoveEpisodeRequest;
@@ -35,7 +36,7 @@ public class PodcastEpisodeController {
             @ApiResponse(responseCode = "404", description = "Подкаст не найден",
                     content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
-    public EpisodeResponse add(@PathVariable Long podcastId, @Valid @RequestBody EpisodeRequest request) {
+    public EpisodeResponse add(@PathVariable UUID podcastId, @Valid @RequestBody EpisodeRequest request) {
         return service.add(podcastId, request);
     }
 
@@ -46,7 +47,7 @@ public class PodcastEpisodeController {
             @ApiResponse(responseCode = "404", description = "Подкаст или эпизод не найден",
                     content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
-    public ResponseEntity<Void> delete(@PathVariable Long podcastId, @PathVariable Long episodeId) {
+    public ResponseEntity<Void> delete(@PathVariable UUID podcastId, @PathVariable UUID episodeId) {
         service.delete(podcastId, episodeId);
         return ResponseEntity.noContent().build();
     }
@@ -60,7 +61,7 @@ public class PodcastEpisodeController {
             @ApiResponse(responseCode = "404", description = "Исходный или целевой подкаст либо эпизод не найден",
                     content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
-    public EpisodeResponse move(@PathVariable Long podcastId, @PathVariable Long episodeId,
+    public EpisodeResponse move(@PathVariable UUID podcastId, @PathVariable UUID episodeId,
                                 @Valid @RequestBody MoveEpisodeRequest request) {
         return service.move(podcastId, episodeId, request.targetPodcastId());
     }

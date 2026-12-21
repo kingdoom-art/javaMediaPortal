@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.example.javamediaportal.api.dto.request.ArticleRequest;
 import org.example.javamediaportal.api.dto.responce.ArticleResponse;
@@ -47,7 +48,7 @@ public class ArticleController {
     @Operation(summary = "Получить статью")
     @ApiResponse(responseCode = "404", description = "Статья не найдена",
             content = @Content(schema = @Schema(implementation = ApiError.class)))
-    public ArticleResponse get(@PathVariable Long id) {
+    public ArticleResponse get(@PathVariable UUID id) {
         return service.get(id);
     }
 
@@ -59,7 +60,7 @@ public class ArticleController {
             @ApiResponse(responseCode = "404", description = "Статья не найдена",
                     content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
-    public ArticleResponse update(@PathVariable Long id, @Valid @RequestBody ArticleRequest request) {
+    public ArticleResponse update(@PathVariable UUID id, @Valid @RequestBody ArticleRequest request) {
         return service.update(id, request);
     }
 
@@ -70,7 +71,7 @@ public class ArticleController {
             @ApiResponse(responseCode = "404", description = "Статья не найдена",
                     content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
