@@ -12,7 +12,11 @@
     { "key": "podcastId", "value": "", "type": "string" },
     { "key": "episodePodcastId", "value": "", "type": "string" },
     { "key": "episodeId", "value": "", "type": "string" },
-    { "key": "targetPodcastId", "value": "", "type": "string" }
+    { "key": "targetPodcastId", "value": "", "type": "string" },
+    { "key": "commentId", "value": "", "type": "string" },
+    { "key": "replyId", "value": "", "type": "string" },
+    { "key": "commentContentType", "value": "ARTICLE", "type": "string" },
+    { "key": "commentContentId", "value": "", "type": "string" }
   ],
   "item": [
     {
@@ -155,6 +159,52 @@
           ]
         },
         { "name": "Удалить подкаст", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/podcasts/{{podcastId}}", "description": "204 No Content. Каскадно удаляет подкаст вместе со всеми оставшимися эпизодами." } }
+      ]
+    },
+    {
+      "name": "Комментарии MongoDB",
+      "description": "Единый контроллер комментариев. Перед запуском сохраните ID статьи, видео, подкаста или эпизода в commentContentId и укажите тип в commentContentType.",
+      "item": [
+        {
+          "name": "Создать комментарий",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"author\": \"Читатель\",\n  \"text\": \"Спасибо за материал\",\n  \"metadata\": {\"source\": \"postman\", \"rating\": 5}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/comments?contentType={{commentContentType}}&contentId={{commentContentId}}",
+            "description": "201 Created. contentType: ARTICLE, VIDEO, PODCAST или EPISODE."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Комментарий создан (201)', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('commentId', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Добавить вложенный ответ",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"author\": \"Редактор\",\n  \"text\": \"Рады, что материал оказался полезен\",\n  \"metadata\": {\"moderated\": true}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/comments/{{commentId}}/replies?contentType={{commentContentType}}&contentId={{commentContentId}}",
+            "description": "201 Created. Ответ сохраняется с parentId корневого комментария."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Ответ создан (201)', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('replyId', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Получить дерево комментариев",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/comments?contentType={{commentContentType}}&contentId={{commentContentId}}", "description": "200 OK. Ответы находятся в поле replies каждого комментария." }
+        },
+        {
+          "name": "Изменить комментарий",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"author\": \"Читатель\",\n  \"text\": \"Обновлённый комментарий\",\n  \"metadata\": {\"edited\": true}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/comments/{{commentId}}?contentType={{commentContentType}}&contentId={{commentContentId}}",
+            "description": "200 OK. Полностью заменяет author, text и metadata."
+          }
+        },
+        {
+          "name": "Удалить комментарий и ответы",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/comments/{{commentId}}?contentType={{commentContentType}}&contentId={{commentContentId}}", "description": "204 No Content. Удаляет комментарий вместе со всей вложенной веткой." }
+        }
       ]
     }
   ]
