@@ -2,8 +2,10 @@ package org.example.javamediaportal.api.error;
 
 import java.util.Map;
 import java.util.TreeMap;
+import org.example.javamediaportal.service.exception.CommentNotFoundException;
 import org.example.javamediaportal.service.exception.ContentNotFoundException;
 import org.example.javamediaportal.service.exception.DuplicateEpisodeNumberException;
+import org.example.javamediaportal.service.exception.InvalidCommentParentException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -13,8 +15,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
-    @ExceptionHandler(ContentNotFoundException.class)
-    public ResponseEntity<ApiError> notFound(ContentNotFoundException exception) {
+    @ExceptionHandler({ContentNotFoundException.class, CommentNotFoundException.class})
+    public ResponseEntity<ApiError> notFound(RuntimeException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ApiError("NOT_FOUND", exception.getMessage(), Map.of()));
+    }
+
+    @ExceptionHandler(InvalidCommentParentException.class)
+    public ResponseEntity<ApiError> invalidCommentParent(InvalidCommentParentException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ApiError("NOT_FOUND", exception.getMessage(), Map.of()));
     }
