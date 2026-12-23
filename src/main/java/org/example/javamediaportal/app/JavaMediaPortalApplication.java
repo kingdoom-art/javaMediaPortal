@@ -7,7 +7,7 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
 @SpringBootApplication(scanBasePackages = "org.example.javamediaportal")
 @org.springframework.boot.persistence.autoconfigure.EntityScan("org.example.javamediaportal.entity")
 @org.springframework.data.jpa.repository.config.EnableJpaRepositories("org.example.javamediaportal.repository")
-@EnableMongoRepositories("org.example.javamediaportal.comment.repository")
+@EnableMongoRepositories("org.example.javamediaportal.repository")
 public class JavaMediaPortalApplication {
 
     public static void main(String[] args) {
