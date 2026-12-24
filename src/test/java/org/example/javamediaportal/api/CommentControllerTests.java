@@ -96,6 +96,50 @@ class CommentControllerTests {
     }
 
     @Test
+    void repliesToNestedCommentAndReturnsThreeLevelTreeTest() throws Exception {
+        var nested = response("nested", "reply", "Nested");
+        var reply = response("reply", "root", "Reply");
+        var root = response("root", null, "Root");
+        when(service.create(eq(CommentContentType.ARTICLE), eq(CONTENT_ID), any(), eq("reply")))
+                .thenReturn(nested);
+        when(service.tree(CommentContentType.ARTICLE, CONTENT_ID))
+                .thenReturn(List.of(new CommentResponse(root.id(), root.contentType(), root.contentId(), root.parentId(),
+                        root.author(), root.text(), root.metadata(), root.createdAt(), root.updatedAt(),
+                        List.of(new CommentResponse(reply.id(), reply.contentType(), reply.contentId(), reply.parentId(),
+                                reply.author(), reply.text(), reply.metadata(), reply.createdAt(), reply.updatedAt(),
+                                List.of(nested))))));
+
+        mvc.perform(post("/api/comments/reply/replies")
+                        .queryParam("contentType", "ARTICLE")
+                        .queryParam("contentId", CONTENT_ID.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"author\":\"Alice\",\"text\":\"Nested\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value("nested"))
+                .andExpect(jsonPath("$.parentId").value("reply"));
+
+        mvc.perform(get("/api/comments")
+                        .queryParam("contentType", "ARTICLE")
+                        .queryParam("contentId", CONTENT_ID.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].replies[0].id").value("reply"))
+                .andExpect(jsonPath("$[0].replies[0].replies[0].id").value("nested"))
+                .andExpect(jsonPath("$[0].replies[0].replies[0].parentId").value("reply"));
+    }
+
+    @Test
+    void repliesWithoutContentSelectorTest() throws Exception {
+        when(service.create(eq(null), eq(null), any(), eq("nested")))
+                .thenReturn(response("answer", "nested", "Answer"));
+
+        mvc.perform(post("/api/comments/nested/replies")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"author\":\"Alice\",\"text\":\"Answer\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.parentId").value("nested"));
+    }
+
+    @Test
     void invalidCommentRequestReturnsValidationErrorTest() throws Exception {
         mvc.perform(post("/api/comments")
                         .queryParam("contentType", "PODCAST")

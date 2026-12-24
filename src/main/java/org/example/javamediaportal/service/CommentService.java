@@ -25,19 +25,24 @@ public class CommentService {
 
     @Transactional
     public CommentResponse create(CommentContentType type, UUID contentId, CommentRequest request, String parentId) {
-        //проерека наличия переданного контента
-        contentService.checkExists(type, contentId);
-
-        //для комментария может быть передан родительский коммент
-        if (parentId != null) {
+        String resolvedContentId;
+        if (parentId == null) {
+            contentService.checkExists(type, contentId);
+            resolvedContentId = contentId.toString();
+        } else {
             CommentDocument parent = find(parentId);
-            checkBelongs(parent, type, contentId);
+            if ((type != null && parent.getContentType() != type)
+                    || (contentId != null && !contentId.toString().equals(parent.getContentId()))) {
+                throw new InvalidCommentParentException(parentId);
+            }
+            type = parent.getContentType();
+            resolvedContentId = parent.getContentId();
         }
 
         CommentDocument comment = new CommentDocument();
         comment.setId(UUID.randomUUID().toString());
         comment.setContentType(type);
-        comment.setContentId(contentId.toString());
+        comment.setContentId(resolvedContentId);
         comment.setParentId(parentId);
         comment.setAuthor(request.author());
         comment.setText(request.text());

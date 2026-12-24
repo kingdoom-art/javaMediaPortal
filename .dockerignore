@@ -5,4 +5,5 @@ build
 .idea
 .env
 postgres-data
+mongo-data
 *.log

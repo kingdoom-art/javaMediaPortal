@@ -60,8 +60,8 @@ public class CommentController {
     @Operation(summary = "Добавить вложенный ответ")
     public CommentResponse reply(
             @PathVariable String commentId,
-            @RequestParam CommentContentType contentType,
-            @RequestParam UUID contentId,
+            @RequestParam(required = false) CommentContentType contentType,
+            @RequestParam(required = false) UUID contentId,
             @Valid @RequestBody CommentRequest request) {
         return service.create(contentType, contentId, request, commentId);
     }
