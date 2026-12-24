@@ -182,10 +182,21 @@
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": { "mode": "raw", "raw": "{\n  \"author\": \"Редактор\",\n  \"text\": \"Рады, что материал оказался полезен\",\n  \"metadata\": {\"moderated\": true}\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/api/comments/{{commentId}}/replies?contentType={{commentContentType}}&contentId={{commentContentId}}",
-            "description": "201 Created. Ответ сохраняется с parentId корневого комментария."
+            "url": "{{baseUrl}}/api/comments/{{commentId}}/replies",
+            "description": "201 Created. Ответ наследует тип и ID контента от комментария из URL. Необязательные contentType и contentId, если переданы, должны совпадать с родителем."
           },
           "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Ответ создан (201)', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('replyId', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Ответить на вложенный комментарий",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"author\": \"Читатель\",\n  \"text\": \"Спасибо за ответ\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/comments/{{replyId}}/replies",
+            "description": "201 Created. Создаёт комментарий с parentId равным replyId; исходный контент может быть удалён. Тот же маршрут работает для любого уровня вложенности."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Вложенный ответ создан (201)', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.test('Родитель — вложенный комментарий', function () { pm.expect(pm.response.json().parentId).to.eql(pm.collectionVariables.get('replyId')); });"] } }]
         },
         {
           "name": "Получить дерево комментариев",
