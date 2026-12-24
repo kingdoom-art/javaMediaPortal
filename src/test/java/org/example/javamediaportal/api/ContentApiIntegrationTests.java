@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ import tools.jackson.databind.ObjectMapper;
         properties = "spring.datasource.url=jdbc:h2:mem:demo_data_test;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
 class ContentApiIntegrationTests {
+    private static final UUID MISSING_ID = UUID.fromString("00000000-0000-0000-0000-000000000404");
     @Autowired
     private MockMvc mvc;
     @Autowired
@@ -171,36 +173,36 @@ class ContentApiIntegrationTests {
                 """;
         String podcast = "{\"title\":\"Show\",\"episodes\":[]}";
 
-        mvc.perform(put("/api/articles/999999")
+        mvc.perform(put("/api/articles/" + MISSING_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(article)
                 )
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
 
-        mvc.perform(delete("/api/articles/999999"))
+        mvc.perform(delete("/api/articles/" + MISSING_ID))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
 
-        mvc.perform(put("/api/videos/999999")
+        mvc.perform(put("/api/videos/" + MISSING_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(video)
                 )
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
 
-        mvc.perform(delete("/api/videos/999999"))
+        mvc.perform(delete("/api/videos/" + MISSING_ID))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
 
-        mvc.perform(put("/api/podcasts/999999")
+        mvc.perform(put("/api/podcasts/" + MISSING_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(podcast)
                 )
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
 
-        mvc.perform(delete("/api/podcasts/999999"))
+        mvc.perform(delete("/api/podcasts/" + MISSING_ID))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
@@ -246,11 +248,11 @@ class ContentApiIntegrationTests {
 
         String response = mvc.perform(requestBuilder)
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.id").isString())
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
 
-        return path + "/" + mapper.readTree(response).get("id").asLong();
+        return path + "/" + UUID.fromString(mapper.readTree(response).get("id").asText());
     }
 }

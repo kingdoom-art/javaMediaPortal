@@ -1,6 +1,7 @@
 package org.example.javamediaportal.service;
 
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.example.javamediaportal.api.dto.request.VideoRequest;
 import org.example.javamediaportal.api.dto.responce.VideoResponse;
@@ -24,7 +25,7 @@ public class VideoService {
         return toResponse(repository.save(video));
     }
 
-    public VideoResponse get(Long id) {
+    public VideoResponse get(UUID id) {
         return toResponse(find(id));
     }
 
@@ -33,7 +34,7 @@ public class VideoService {
     }
 
     @Transactional
-    public VideoResponse update(Long id, VideoRequest request) {
+    public VideoResponse update(UUID id, VideoRequest request) {
         Video video = find(id);
         updateFields(video, request);
 
@@ -41,11 +42,11 @@ public class VideoService {
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(UUID id) {
         repository.delete(find(id));
     }
 
-    private Video find(Long id) {
+    private Video find(UUID id) {
         return repository.findById(id).orElseThrow(() -> new ContentNotFoundException("Video", id));
     }
 

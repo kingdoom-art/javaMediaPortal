@@ -26,6 +26,9 @@ replay_pid*
 HELP.md
 .gradle
 build/
+.env
+postgres-data/
+mongo-data/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/

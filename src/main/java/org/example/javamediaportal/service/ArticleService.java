@@ -1,6 +1,7 @@
 package org.example.javamediaportal.service;
 
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.example.javamediaportal.api.dto.request.ArticleRequest;
 import org.example.javamediaportal.api.dto.responce.ArticleResponse;
@@ -23,7 +24,7 @@ public class ArticleService {
         return toResponse(repository.save(article));
     }
 
-    public ArticleResponse get(Long id) {
+    public ArticleResponse get(UUID id) {
         return toResponse(find(id));
     }
 
@@ -32,21 +33,21 @@ public class ArticleService {
     }
 
     @Transactional
-    public ArticleResponse update(Long id, ArticleRequest request) {
+    public ArticleResponse update(UUID id, ArticleRequest request) {
         Article article = find(id);
         updateFields(article, request);
         return toResponse(article);
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(UUID id) {
         repository.delete(find(id));
     }
 
     /**
      * Поиск статьи по идентификатору, возвращается ошибка, если данных не найдено
      */
-    private Article find(Long id) {
+    private Article find(UUID id) {
         return repository.findById(id).orElseThrow(() -> new ContentNotFoundException("Article", id));
     }
 
